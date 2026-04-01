@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Belajar Membaca & Menulis</title>
+    <!-- Tailwind CSS untuk Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Quicksand yang ramah anak -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        'edu-blue': '#8CD4F5',
+                        'edu-yellow': '#FDE047',
+                        'edu-pink': '#F9A8D4',
+                        'edu-green': '#86EFAC',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Mencegah scroll saat menggambar di canvas pada perangkat sentuh */
+        #writeCanvas {
+            touch-action: none;
+        }
+        .bounce-hover:hover {
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-blue-50 text-gray-800 min-h-screen flex flex-col font-sans overflow-x-hidden">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white p-3 sm:p-4 shadow-sm flex justify-center items-center relative z-10 w-full">
+        <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-blue-600 flex items-center gap-2">
+            <i class="ph-fill ph-student"></i> Mari Belajar!
+        </h1>
+        <button id="btnHome" class="hidden absolute left-2 sm:left-4 bg-gray-100 hover:bg-gray-200 p-2 sm:p-3 rounded-full text-gray-600 font-bold transition">
+            <i class="ph ph-arrow-left text-lg sm:text-xl"></i>
+        </button>
+    </header>
+
+    <!-- Container Utama -->
+    <main class="flex-grow flex items-center justify-center p-3 sm:p-4 md:p-6 w-full max-w-7xl mx-auto">
+        
+        <!-- SECTION 1: HOME MENU -->
+        <div id="viewHome" class="w-full text-center space-y-6 md:space-y-8">
+            <div class="space-y-2 px-2">
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-800">Belajar Membaca & Menulis</h2>
+                <p class="text-sm sm:text-base md:text-lg text-gray-600 bg-white inline-block px-4 py-1.5 rounded-full border border-gray-200 shadow-sm mx-auto max-w-full">
+                    Aplikasi interaktif khusus untuk <span class="font-bold text-blue-500">Slow Learner</span>
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mt-8 md:mt-10 px-4 md:px-0 max-w-5xl mx-auto">
+                <!-- Tombol Membaca -->
+                <button onclick="switchView('viewRead')" class="bounce-hover card-shadow bg-edu-pink rounded-3xl p-6 md:p-8 flex flex-col items-center justify-center gap-3 md:gap-4 border-4 border-white transition-transform w-full">
+                    <div class="bg-white p-4 md:p-6 rounded-full flex-shrink-0">
+                        <i class="ph-fill ph-book-open-text text-5xl md:text-6xl text-pink-500"></i>
+                    </div>
+                    <h3 class="text-2xl md:text-3xl font-bold text-white drop-shadow-md">Ayo Membaca!</h3>
+                </button>
+
+                <!-- Tombol Menulis -->
+                <button onclick="switchView('viewWrite')" class="bounce-hover card-shadow bg-edu-blue rounded-3xl p-6 md:p-8 flex flex-col items-center justify-center gap-3 md:gap-4 border-4 border-white transition-transform w-full">
+                    <div class="bg-white p-4 md:p-6 rounded-full flex-shrink-0">
+                        <i class="ph-fill ph-pencil-simple text-5xl md:text-6xl text-blue-500"></i>
+                    </div>
+                    <h3 class="text-2xl md:text-3xl font-bold text-white drop-shadow-md">Ayo Menulis!</h3>
+                </button>
+
+                <!-- Tombol Bermain / Kuis (Baru) -->
+                <button onclick="switchView('viewQuiz')" class="bounce-hover card-shadow bg-edu-yellow rounded-3xl p-6 md:p-8 flex flex-col items-center justify-center gap-3 md:gap-4 border-4 border-white transition-transform w-full sm:col-span-2 lg:col-span-1">
+                    <div class="bg-white p-4 md:p-6 rounded-full flex-shrink-0">
+                        <i class="ph-fill ph-game-controller text-5xl md:text-6xl text-yellow-500"></i>
+                    </div>
+                    <h3 class="text-2xl md:text-3xl font-bold text-white drop-shadow-md">Ayo Bermain!</h3>
+                </button>
+            </div>
+        </div>
+
+        <!-- SECTION 2: BELAJAR MEMBACA -->
+        <div id="viewRead" class="hidden w-full max-w-md lg:max-w-lg flex flex-col items-center gap-4 md:gap-6 px-2 sm:px-4">
+            <h2 class="text-2xl md:text-3xl font-bold text-pink-500 bg-pink-100 px-6 py-2 rounded-full border-2 border-pink-200 text-center">Membaca</h2>
+            
+            <div class="w-full bg-white rounded-3xl p-6 md:p-8 card-shadow flex flex-col items-center text-center relative overflow-hidden border-4 border-pink-100">
+                <div id="readIcon" class="text-7xl md:text-8xl mb-4 animate-bounce">🍎</div>
+                <div id="readLetter" class="text-4xl md:text-5xl font-bold text-gray-400 mb-2">A a</div>
+                <div id="readWord" class="text-4xl md:text-5xl font-bold text-gray-800 tracking-wider">A - pel</div>
+                
+                <button onclick="speakCurrentWord()" class="mt-6 md:mt-8 w-full bg-pink-400 hover:bg-pink-500 text-white text-lg md:text-xl font-bold py-3 md:py-4 rounded-2xl flex items-center justify-center gap-2 shadow-lg transition-colors active:scale-95">
+                    <i class="ph-fill ph-speaker-high text-2xl"></i> Dengarkan
+                </button>
+            </div>
+
+            <div class="flex gap-2 sm:gap-4 w-full">
+                <button onclick="prevWord()" class="flex-1 bg-white hover:bg-gray-50 text-pink-500 font-bold py-3 md:py-4 rounded-xl border-2 border-pink-200 shadow-sm flex items-center justify-center gap-1 md:gap-2 text-sm sm:text-base md:text-lg transition-colors active:bg-pink-50">
+                    <i class="ph-bold ph-caret-left"></i> <span class="hidden sm:inline">Sebelumnya</span><span class="sm:hidden">Kembali</span>
+                </button>
+                <button onclick="nextWord()" class="flex-1 bg-white hover:bg-gray-50 text-pink-500 font-bold py-3 md:py-4 rounded-xl border-2 border-pink-200 shadow-sm flex items-center justify-center gap-1 md:gap-2 text-sm sm:text-base md:text-lg transition-colors active:bg-pink-50">
+                    Lanjut <i class="ph-bold ph-caret-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SECTION 3: BELAJAR MENULIS -->
+        <div id="viewWrite" class="hidden w-full max-w-2xl lg:max-w-4xl flex flex-col items-center gap-3 md:gap-4 px-2 sm:px-4 h-full py-2 md:py-4 flex-grow">
+            <h2 class="text-2xl md:text-3xl font-bold text-blue-500 bg-blue-100 px-6 py-2 rounded-full border-2 border-blue-200 text-center">Menulis</h2>
+            
+            <div class="w-full bg-white p-3 md:p-4 rounded-3xl card-shadow border-4 border-blue-100 flex flex-col gap-3 md:gap-4 flex-grow min-h-[50vh] max-h-[75vh]">
+                <div class="flex flex-col sm:flex-row justify-between items-center px-2 gap-3 sm:gap-0">
+                    <p class="text-gray-500 font-semibold text-sm md:text-base text-center sm:text-left">Coret di kotak bawah ini:</p>
+                    <div class="flex gap-2 sm:gap-3">
+                        <button onclick="changeColor('#000000')" class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-black border-2 border-gray-300 focus:ring-4 focus:ring-gray-200 transition-transform hover:scale-110 active:scale-95"></button>
+                        <button onclick="changeColor('#EF4444')" class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-red-500 border-2 border-gray-300 focus:ring-4 focus:ring-red-200 transition-transform hover:scale-110 active:scale-95"></button>
+                        <button onclick="changeColor('#3B82F6')" class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-blue-500 border-2 border-gray-300 focus:ring-4 focus:ring-blue-200 transition-transform hover:scale-110 active:scale-95"></button>
+                        <button onclick="changeColor('#22C55E')" class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-green-500 border-2 border-gray-300 focus:ring-4 focus:ring-green-200 transition-transform hover:scale-110 active:scale-95"></button>
+                    </div>
+                </div>
+
+                <!-- Canvas responsif dinamis -->
+                <div class="relative w-full flex-grow bg-gray-50 rounded-xl border-2 border-dashed border-gray-300 overflow-hidden touch-none min-h-[200px]">
+                    <canvas id="writeCanvas" class="absolute top-0 left-0 w-full h-full"></canvas>
+                </div>
+
+                <button onclick="clearCanvas()" class="w-full bg-red-100 hover:bg-red-200 text-red-600 font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors border-2 border-red-200 text-sm md:text-base active:scale-95">
+                    <i class="ph-bold ph-trash"></i> Hapus Kanvas
+                </button>
+            </div>
+        </div>
+
+        <!-- SECTION 4: BERMAIN (KUIS) -->
+        <div id="viewQuiz" class="hidden w-full max-w-md lg:max-w-lg flex flex-col items-center gap-4 md:gap-6 px-2 sm:px-4">
+            <h2 class="text-2xl md:text-3xl font-bold text-yellow-600 bg-yellow-100 px-6 py-2 rounded-full border-2 border-yellow-200 text-center">Tebak Kata</h2>
+            
+            <div class="w-full bg-white rounded-3xl p-6 md:p-8 card-shadow flex flex-col items-center text-center border-4 border-yellow-100 min-h-[50vh] justify-center">
+                <p class="text-gray-500 font-bold mb-2 md:mb-4 text-sm md:text-base">Gambar apakah ini?</p>
+                <div id="quizIcon" class="text-7xl md:text-9xl mb-6 md:mb-8 transition-transform duration-300">❓</div>
+                
+                <div class="grid grid-cols-1 gap-3 md:gap-4 w-full" id="quizOptions">
+                    <!-- Tombol pilihan digenerate dari Javascript -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Script Logika Aplikasi -->
+    <script>
+        // --- LOGIKA SUARA (TEXT TO SPEECH BAHASA INDONESIA) ---
+        function speakVoice(text, isAlert = false) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Menghentikan suara sebelumnya jika ada
+                const utterance = new SpeechSynthesisUtterance(text);
+                
+                utterance.lang = 'id-ID'; // Set bahasa ke Indonesia
+                utterance.rate = isAlert ? 0.95 : 0.85; // Sedikit dicepatkan untuk alert Benar/Salah
+                utterance.pitch = 1.1;    // Dinaikkan sedikit untuk intonasi yang lebih feminin dan ramah
+                
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // --- LOGIKA NAVIGASI ---
+        const views = {
+            home: document.getElementById('viewHome'),
+            read: document.getElementById('viewRead'),
+            write: document.getElementById('viewWrite'),
+            quiz: document.getElementById('viewQuiz')
+        };
+        const btnHome = document.getElementById('btnHome');
+
+        function switchView(viewId) {
+            Object.values(views).forEach(view => view.classList.add('hidden'));
+            document.getElementById(viewId).classList.remove('hidden');
+            
+            if(viewId === 'viewHome') {
+                btnHome.classList.add('hidden');
+                window.speechSynthesis.cancel(); // Matikan suara jika kembali ke beranda
+            } else {
+                btnHome.classList.remove('hidden');
+                
+                // Memicu instruksi suara waktu mulai permainan
+                if(viewId === 'viewRead') {
+                    speakVoice("Mari belajar membaca. Tekan tombol dengarkan untuk mendengar cara membacanya.");
+                } else if(viewId === 'viewWrite') {
+                    speakVoice("Mari belajar menulis. Pilih warnanya, lalu coretkan jarimu di kotak putih.");
+                    // Sedikit jeda agar layout selesai dimuat sebelum Canvas mengambil ukuran layar
+                    setTimeout(setupCanvas, 150);
+                } else if(viewId === 'viewQuiz') {
+                    speakVoice("Mari bermain tebak kata. Perhatikan gambarnya, lalu pilih jawaban yang benar.");
+                    loadQuiz();
+                }
+            }
+        }
+
+        btnHome.addEventListener('click', () => switchView('viewHome'));
+
+        // --- DATA PELAJARAN ---
+        const wordsData = [
+            { letter: 'A a', word: 'A - pel', icon: '🍎', speak: 'Apel' },
+            { letter: 'B b', word: 'Bu - ku', icon: '📖', speak: 'Buku' },
+            { letter: 'C c', word: 'Ci - cak', icon: '🦎', speak: 'Cicak' },
+            { letter: 'D d', word: 'Da - un', icon: '🍃', speak: 'Daun' },
+            { letter: 'E e', word: 'E - lang', icon: '🦅', speak: 'Elang' },
+            { letter: 'F f', word: 'Fo - to', icon: '📸', speak: 'Foto' }
+        ];
+
+        // --- LOGIKA BELAJAR MEMBACA ---
+        let currentWordIndex = 0;
+
+        function updateReadUI() {
+            const data = wordsData[currentWordIndex];
+            document.getElementById('readLetter').innerText = data.letter;
+            document.getElementById('readWord').innerText = data.word;
+            document.getElementById('readIcon').innerText = data.icon;
+            
+            const icon = document.getElementById('readIcon');
+            icon.classList.remove('animate-bounce');
+            void icon.offsetWidth;
+            icon.classList.add('animate-bounce');
+        }
+
+        function nextWord() {
+            currentWordIndex = (currentWordIndex + 1) % wordsData.length;
+            updateReadUI();
+        }
+
+        function prevWord() {
+            currentWordIndex = (currentWordIndex - 1 + wordsData.length) % wordsData.length;
+            updateReadUI();
+        }
+
+        function speakCurrentWord() {
+            speakVoice(wordsData[currentWordIndex].speak);
+        }
+
+        updateReadUI();
+
+        // --- LOGIKA BERMAIN (KUIS / BENAR SALAH) ---
+        let currentQuizCorrectData = null;
+
+        function loadQuiz() {
+            // Pilih 1 jawaban benar secara acak
+            const correctIndex = Math.floor(Math.random() * wordsData.length);
+            currentQuizCorrectData = wordsData[correctIndex];
+            
+            // Pilih 1 jawaban salah secara acak
+            let wrongIndex = Math.floor(Math.random() * wordsData.length);
+            while(wrongIndex === correctIndex) {
+                wrongIndex = Math.floor(Math.random() * wordsData.length);
+            }
+            const wrongData = wordsData[wrongIndex];
+
+            // Tampilkan icon/gambar soal
+            document.getElementById('quizIcon').innerText = currentQuizCorrectData.icon;
+
+            // Acak posisi tombol jawaban
+            const options = [currentQuizCorrectData, wrongData];
+            options.sort(() => Math.random() - 0.5);
+
+            const container = document.getElementById('quizOptions');
+            container.innerHTML = ''; 
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full bg-gray-50 hover:bg-yellow-50 text-gray-800 font-bold py-4 rounded-xl border-2 border-gray-200 shadow-sm text-lg md:text-xl transition-all active:scale-95";
+                btn.innerText = opt.speak;
+                btn.onclick = () => checkQuizAnswer(opt.speak === currentQuizCorrectData.speak);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkQuizAnswer(isCorrect) {
+            if(isCorrect) {
+                // Jawaban Benar
+                speakVoice("Benar sekali! Kamu sangat hebat!", true);
+                const icon = document.getElementById('quizIcon');
+                icon.classList.add('scale-125'); // Efek membesar
+                setTimeout(() => {
+                    icon.classList.remove('scale-125');
+                    loadQuiz(); // Lanjut soal berikutnya
+                }, 2000);
+            } else {
+                // Jawaban Salah
+                speakVoice("Tetot! Jawabanmu kurang tepat. Ayo coba lagi.", true);
+                const icon = document.getElementById('quizIcon');
+                // Efek getar (shake) saat salah
+                icon.style.transform = 'translateX(-15px)';
+                setTimeout(() => icon.style.transform = 'translateX(15px)', 100);
+                setTimeout(() => icon.style.transform = 'translateX(-15px)', 200);
+                setTimeout(() => icon.style.transform = 'translateX(0)', 300);
+            }
+        }
+
+        // --- LOGIKA BELAJAR MENULIS (CANVAS RESPONSIF) ---
+        const canvas = document.getElementById('writeCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let penColor = '#000000';
+
+        function setupCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            // Menjadikan resolusi canvas sama persis dengan ukuran elemen di layar (Dynamic Resize)
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.lineWidth = 12; // Cukup tebal untuk coretan anak-anak
+        }
+
+        // Event listener saat layar di-rotasi atau ukuran window berubah
+        window.addEventListener('resize', () => {
+            if(!views.write.classList.contains('hidden')) {
+                // Backup gambar coretan saat ini
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = canvas.width;
+                tempCanvas.height = canvas.height;
+                tempCanvas.getContext('2d').drawImage(canvas, 0, 0);
+                
+                setupCanvas(); // Ukur ulang canvas mengikuti container baru
+                
+                // Kembalikan gambar coretan
+                ctx.drawImage(tempCanvas, 0, 0, tempCanvas.width, tempCanvas.height, 0, 0, canvas.width, canvas.height);
+            }
+        });
+
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            // Mendukung sentuhan jari dan juga klik mouse
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const pos = getMousePos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            ctx.strokeStyle = penColor;
+            
+            // Menggambar titik jika pengguna hanya mengetuk layar
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            
+            if(e.cancelable) e.preventDefault(); // Mencegah layar ter-scroll saat mencoret
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const pos = getMousePos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            if(e.cancelable) e.preventDefault();
+        }
+
+        function stopDrawing(e) {
+            if(isDrawing) {
+                ctx.closePath();
+                isDrawing = false;
+            }
+        }
+
+        // Registrasi Event Listener
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        canvas.addEventListener('touchstart', startDrawing, {passive: false});
+        canvas.addEventListener('touchmove', draw, {passive: false});
+        canvas.addEventListener('touchend', stopDrawing);
+        canvas.addEventListener('touchcancel', stopDrawing);
+
+        function changeColor(color) {
+            penColor = color;
+            speakVoice("Warna pensil diganti", true);
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            speakVoice("Kanvas dibersihkan", true);
+        }
+
+    </script>
+</body>
+</html>
